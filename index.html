@@ -1,0 +1,2872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BUSHIDO - The Way of the Blade</title>
+    <meta name="description" content="Enter the Dojo of the Neo-Feudal Shogunate. Forge your soul, inspect legendary Japanese weaponry, and study the seven virtues of the Samurai.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <style>
+        :root {
+            --bg-ink: #070708;
+            --bg-paper: #0b0b0d;
+            --crimson: #c91823;
+            --crimson-glow: rgba(201, 24, 35, 0.4);
+            --gold: #c5a059;
+            --gold-glow: rgba(197, 160, 89, 0.3);
+            --white: #f5f5f7;
+            --text-dark: #8e8e93;
+            --border-dark: rgba(255, 255, 255, 0.08);
+            --font-display: 'Cinzel', serif;
+            --font-body: 'Montserrat', sans-serif;
+            --transition-smooth: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Basic Resets & Scrollbars */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background-color: var(--bg-ink);
+            color: var(--white);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-ink);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-dark);
+            border: 2px solid var(--bg-ink);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gold);
+        }
+
+        body {
+            position: relative;
+            min-height: 100vh;
+            cursor: none; /* Hide default cursor for custom cursor experience */
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(20, 20, 25, 0.6) 0%, rgba(7, 7, 8, 1) 100%),
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.025'/%3E%3C/svg%3E");
+            background-attachment: fixed;
+        }
+
+        /* Custom Cursor styling */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--crimson);
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transform: translate3d(-50%, -50%, 0);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--gold);
+            position: fixed;
+            top: 0;
+            left: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate3d(-50%, -50%, 0);
+            transition: width 0.3s, height 0.3s, border-color 0.3s, background-color 0.3s;
+        }
+
+        /* Cursor Interactive States */
+        .cursor-hover {
+            width: 55px;
+            height: 55px;
+            border-color: var(--crimson);
+            background-color: rgba(201, 24, 35, 0.05);
+        }
+
+        .cursor-hover-dot {
+            width: 12px;
+            height: 12px;
+            background-color: var(--gold);
+        }
+
+        .cursor-active {
+            width: 30px;
+            height: 30px;
+            border-color: var(--white);
+            background-color: rgba(245, 245, 247, 0.1);
+        }
+
+        .cursor-active-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--white);
+        }
+
+        /* Fullscreen Particle/Slash Canvas */
+        #cursor-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9888;
+        }
+
+        /* Typography Utilities */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+        }
+
+        /* Floating Nav Bar */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 3rem;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-dark);
+            background-color: rgba(7, 7, 8, 0.7);
+            transition: var(--transition-smooth);
+        }
+
+        header.scrolled {
+            padding: 1rem 3rem;
+            background-color: rgba(7, 7, 8, 0.9);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: 0.2em;
+        }
+
+        .logo span {
+            color: var(--crimson);
+        }
+
+        .logo-mon {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-mon::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            background: var(--crimson);
+            border-radius: 50%;
+        }
+
+        .logo-mon::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 1px;
+            background: var(--gold);
+            transform: rotate(45deg);
+        }
+
+        nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+            position: relative;
+            padding: 5px 0;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--white);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background-color: var(--crimson);
+            transition: var(--transition-smooth);
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 100%;
+        }
+
+        /* Ambient Audio Controls */
+        .audio-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 1px solid var(--gold);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: var(--gold);
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+        }
+
+        .audio-toggle:hover {
+            background-color: var(--gold);
+            color: var(--bg-ink);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .audio-wave {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            height: 12px;
+            width: 20px;
+        }
+
+        .audio-bar {
+            width: 2px;
+            background-color: currentColor;
+            height: 100%;
+            transform-origin: bottom;
+            animation: bounce 0.8s ease infinite alternate;
+            animation-play-state: paused;
+        }
+
+        .audio-toggle.playing .audio-bar {
+            animation-play-state: running;
+        }
+
+        .audio-bar:nth-child(2) { animation-delay: 0.2s; }
+        .audio-bar:nth-child(3) { animation-delay: 0.4s; }
+        .audio-bar:nth-child(4) { animation-delay: 0.1s; }
+
+        @keyframes bounce {
+            0% { transform: scaleY(0.2); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* Page Layout & Container */
+        main {
+            width: 100%;
+        }
+
+        section {
+            padding: 8rem 4rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid var(--border-dark);
+            overflow: hidden;
+        }
+
+        /* Cinematic Hero Section */
+        #hero {
+            padding: 0;
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 55% 45%;
+            align-items: center;
+            justify-content: center;
+            perspective: 1200px;
+            border-bottom: 2px solid var(--border-dark);
+        }
+
+        .hero-content {
+            padding-left: 6rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        /* Large Kanji backdrop */
+        .hero-kanji-bg {
+            position: absolute;
+            left: 2rem;
+            top: 25%;
+            font-size: 20vw;
+            font-family: var(--font-display);
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.02);
+            line-height: 1;
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.1s ease-out;
+        }
+
+        .hero-subtitle {
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .hero-subtitle::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background-color: var(--gold);
+        }
+
+        .hero-title-wrap {
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2.8rem, 6vw, 5.5rem);
+            line-height: 1.1;
+            font-weight: 900;
+            color: var(--white);
+            /* Slash mask reveal animation */
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            transform: translateY(100%);
+            animation: unsheathe 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes unsheathe {
+            0% {
+                transform: translateY(100%) skewY(10deg);
+                clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0% 100%);
+            }
+            100% {
+                transform: translateY(0) skewY(0);
+                clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+            }
+        }
+
+        .hero-title span {
+            color: var(--crimson);
+            display: block;
+            position: relative;
+        }
+
+        .hero-description {
+            font-size: 1.05rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--text-dark);
+            max-width: 520px;
+            margin-bottom: 3.5rem;
+        }
+
+        /* Buttons & Slash effect */
+        .btn-wrapper {
+            position: relative;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .btn {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid var(--crimson);
+            padding: 1.2rem 2.8rem;
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            transition: var(--transition-smooth);
+            box-shadow: 0 0 10px rgba(201, 24, 35, 0.15);
+        }
+
+        /* Katana Slash Hover Effect */
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: none;
+            z-index: 2;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--crimson);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: -1;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+            transition: all 0.5s ease-out;
+        }
+
+        .btn:hover::after {
+            transform: scaleX(1);
+            transform-origin: left;
+        }
+
+        .btn:hover {
+            border-color: var(--white);
+            box-shadow: 0 0 25px var(--crimson-glow);
+            transform: translateY(-3px);
+        }
+
+        /* Sharp Cut line decorations on button hover */
+        .slash-line {
+            position: absolute;
+            width: 120%;
+            height: 2px;
+            background-color: var(--white);
+            top: 50%;
+            left: -10%;
+            transform: translateY(-50%) rotate(-12deg) scaleX(0);
+            pointer-events: none;
+            z-index: 3;
+            transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+            box-shadow: 0 0 8px #fff;
+        }
+
+        .btn-wrapper:hover .slash-line {
+            transform: translateY(-50%) rotate(-12deg) scaleX(1);
+        }
+
+        /* Hero Right: 3D Samurai Visuals */
+        .hero-visuals {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .hero-sun {
+            position: absolute;
+            width: min(450px, 80vw);
+            height: min(450px, 80vw);
+            background: radial-gradient(circle, var(--crimson) 0%, rgba(139, 0, 0, 0.8) 50%, rgba(7, 7, 8, 0) 75%);
+            border-radius: 50%;
+            opacity: 0.85;
+            filter: blur(5px);
+            z-index: 2;
+            transition: transform 0.1s ease-out;
+            box-shadow: 0 0 100px var(--crimson-glow);
+        }
+
+        /* Samurai 3D Canvas / Photo wrapper */
+        .hero-samurai-container {
+            width: 100%;
+            height: 90%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .hero-samurai-wrapper {
+            position: relative;
+            width: 80%;
+            height: 80%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+
+        .samurai-img {
+            max-height: 85vh;
+            max-width: 90%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 40px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 30px var(--crimson-glow));
+            transform: translateZ(60px);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        /* Samurai 3D Shadow Layer */
+        .samurai-shadow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('assets/samurai_silhouette.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: brightness(0) blur(20px);
+            opacity: 0.6;
+            transform: translateZ(-30px) scale(0.95) translate(15px, 15px);
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Atmospheric mist overlay at bottom of sections */
+        .fog-gradient {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(to top, var(--bg-ink) 0%, transparent 100%);
+            pointer-events: none;
+            z-index: 8;
+        }
+
+        /* Section Title Header Layout */
+        .section-header {
+            margin-bottom: 5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-kanji {
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.015);
+            position: absolute;
+            top: -3.5rem;
+            left: -1rem;
+            font-family: var(--font-display);
+            line-height: 1;
+            z-index: -1;
+        }
+
+        .section-subtitle {
+            color: var(--crimson);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.25em;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            color: var(--white);
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 80px;
+            height: 2px;
+            background-color: var(--gold);
+        }
+
+        /* The Armory (6 Weapons Showcase) */
+        #armory {
+            background-color: var(--bg-paper);
+        }
+
+        .armory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2.5rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            z-index: 10;
+        }
+
+        /* Card 3D Flip System */
+        .weapon-card-container {
+            height: 480px;
+            perspective: 1200px;
+        }
+
+        .weapon-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .weapon-card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .weapon-front, .weapon-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 1px solid var(--border-dark);
+            border-radius: 12px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+            background-color: #0d0d11;
+        }
+
+        .weapon-front {
+            background-image: 
+                linear-gradient(to bottom, rgba(7, 7, 8, 0.4) 0%, rgba(13, 13, 17, 0.95) 100%);
+        }
+
+        .weapon-back {
+            background-color: #0f0f14;
+            transform: rotateY(180deg);
+            border-color: var(--gold);
+            box-shadow: inset 0 0 25px rgba(197, 160, 89, 0.05);
+        }
+
+        /* Card background wallpaper preview */
+        .weapon-bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.35;
+            transition: var(--transition-smooth);
+            z-index: -1;
+            filter: grayscale(40%) contrast(110%);
+        }
+
+        .weapon-card-container:hover .weapon-bg-image {
+            opacity: 0.55;
+            transform: scale(1.08);
+        }
+
+        .weapon-label {
+            font-size: 0.75rem;
+            color: var(--gold);
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .weapon-label::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: var(--crimson);
+            border-radius: 50%;
+        }
+
+        .weapon-title-group h3 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+            color: var(--white);
+        }
+
+        .weapon-kanji {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.04);
+            font-family: var(--font-display);
+            margin-top: 0.2rem;
+        }
+
+        .weapon-specs {
+            margin: 1.5rem 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            font-size: 0.85rem;
+            color: var(--text-dark);
+            border-top: 1px solid var(--border-dark);
+            border-bottom: 1px solid var(--border-dark);
+            padding: 1rem 0;
+        }
+
+        .weapon-specs div {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .weapon-specs span {
+            font-weight: 600;
+            color: var(--white);
+        }
+
+        .weapon-actions {
+            display: flex;
+            gap: 1rem;
+            z-index: 10;
+        }
+
+        .weapon-btn {
+            flex: 1;
+            padding: 0.8rem 0;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            border: 1px solid var(--border-dark);
+            background: transparent;
+            color: var(--white);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        .weapon-btn.primary {
+            border-color: var(--crimson);
+            background-color: rgba(201, 24, 35, 0.1);
+        }
+
+        .weapon-btn.primary:hover {
+            background-color: var(--crimson);
+            box-shadow: 0 0 15px var(--crimson-glow);
+        }
+
+        .weapon-btn.secondary:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        /* Back side items */
+        .weapon-history {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .weapon-history h4 {
+            font-size: 1.1rem;
+            color: var(--gold);
+            border-bottom: 1px solid var(--border-dark);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .weapon-history p {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .zen-quote {
+            font-style: italic;
+            border-left: 2px solid var(--crimson);
+            padding-left: 1rem;
+            color: var(--white);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+
+        /* The Forge of the Soul (Katana Customizer) */
+        #forge {
+            background-color: var(--bg-ink);
+        }
+
+        .forge-container {
+            display: grid;
+            grid-template-columns: 45% 55%;
+            gap: 4rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .forge-panel {
+            background-color: #0c0c0f;
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .forge-group {
+            margin-bottom: 2rem;
+        }
+
+        .forge-label {
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+            color: var(--gold);
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .forge-label span {
+            font-family: var(--font-body);
+            font-size: 0.75rem;
+            color: var(--text-dark);
+            font-weight: 400;
+        }
+
+        .forge-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .forge-opt {
+            background-color: #121217;
+            border: 1px solid var(--border-dark);
+            color: var(--text-dark);
+            padding: 0.9rem 0.5rem;
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .forge-opt:hover {
+            border-color: var(--gold);
+            color: var(--white);
+            background-color: #171720;
+        }
+
+        .forge-opt.active {
+            border-color: var(--crimson);
+            color: var(--white);
+            background-color: rgba(201, 24, 35, 0.15);
+            box-shadow: 0 0 10px rgba(201, 24, 35, 0.2);
+        }
+
+        /* Color selectors */
+        .color-dots {
+            display: flex;
+            gap: 15px;
+        }
+
+        .color-dot-opt {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition-smooth);
+            position: relative;
+        }
+
+        .color-dot-opt::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 10px;
+            height: 10px;
+            background-color: var(--white);
+            border-radius: 50%;
+            transition: var(--transition-smooth);
+        }
+
+        .color-dot-opt.active {
+            border-color: var(--gold);
+            transform: scale(1.1);
+        }
+
+        .color-dot-opt.active::after {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .color-crimson { background-color: var(--crimson); }
+        .color-black { background-color: #121212; border-color: rgba(255, 255, 255, 0.1) !important; }
+        .color-gold { background-color: var(--gold); }
+
+        .forge-submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--crimson) 0%, #8b0000 100%);
+            border: none;
+            color: var(--white);
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding: 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+            box-shadow: 0 10px 20px rgba(201, 24, 35, 0.2);
+            margin-top: 1rem;
+        }
+
+        .forge-submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px var(--crimson-glow);
+            filter: brightness(1.1);
+        }
+
+        /* SVG Sword Render Viewer */
+        .forge-viewer {
+            width: 100%;
+            height: 520px;
+            background-color: #08080a;
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .forge-viewer::before {
+            content: 'FORGE STAND';
+            position: absolute;
+            bottom: 2rem;
+            font-family: var(--font-display);
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.05);
+            letter-spacing: 0.3em;
+        }
+
+        /* Ambient sparks inside viewer */
+        .forge-viewer-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 350px;
+            height: 120px;
+            background: radial-gradient(ellipse, rgba(201, 24, 35, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transition: var(--transition-smooth);
+        }
+
+        .forge-viewer-glow.heating {
+            background: radial-gradient(ellipse, rgba(201, 24, 35, 0.4) 0%, rgba(255, 100, 0, 0.15) 50%, transparent 70%);
+            width: 450px;
+            height: 180px;
+            filter: blur(10px);
+        }
+
+        #katana-svg {
+            width: 90%;
+            height: auto;
+            z-index: 2;
+            filter: drop-shadow(0 15px 15px rgba(0, 0, 0, 0.6));
+            transform-origin: center;
+            transition: var(--transition-smooth);
+        }
+
+        /* Shininess effect for blade */
+        @keyframes glint {
+            0% { stop-color: #e5e5ea; }
+            50% { stop-color: #ffffff; }
+            100% { stop-color: #e5e5ea; }
+        }
+
+        .steel-glint {
+            animation: glint 3s infinite ease-in-out;
+        }
+
+        /* Bushido Virtues Dojo */
+        #dojo {
+            background-color: var(--bg-paper);
+        }
+
+        .dojo-intro {
+            max-width: 700px;
+            color: var(--text-dark);
+            font-size: 1rem;
+            line-height: 1.8;
+            margin-bottom: 4rem;
+        }
+
+        .virtues-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .virtue-card {
+            background-color: #0c0c10;
+            border: 1px solid var(--border-dark);
+            border-radius: 12px;
+            padding: 2.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: var(--transition-smooth);
+            min-height: 280px;
+            cursor: pointer;
+        }
+
+        .virtue-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(197, 160, 89, 0.03) 0%, transparent 100%);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .virtue-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(197, 160, 89, 0.05);
+        }
+
+        .virtue-card:hover::before {
+            opacity: 1;
+        }
+
+        .virtue-kanji {
+            font-size: 5rem;
+            color: rgba(255, 255, 255, 0.025);
+            font-family: var(--font-display);
+            font-weight: 900;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            transition: var(--transition-smooth);
+        }
+
+        .virtue-card:hover .virtue-kanji {
+            color: var(--crimson-glow);
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .virtue-header {
+            z-index: 2;
+        }
+
+        .virtue-num {
+            font-size: 0.75rem;
+            color: var(--crimson);
+            font-weight: 700;
+            font-family: var(--font-display);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .virtue-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 0.2rem;
+        }
+
+        .virtue-romanji {
+            font-size: 0.8rem;
+            color: var(--gold);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .virtue-desc {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+            margin-top: 1.5rem;
+            z-index: 2;
+            transition: var(--transition-smooth);
+        }
+
+        .virtue-card:hover .virtue-desc {
+            color: var(--white);
+        }
+
+        /* Certificate Modal for forged swords */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(7, 7, 8, 0.95);
+            z-index: 10100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(15px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .certificate {
+            background-color: #0f0f14;
+            border: 2px dashed var(--gold);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            padding: 3rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(197, 160, 89, 0.05);
+            transform: scale(0.9) rotate(-2deg);
+            transition: var(--transition-smooth);
+        }
+
+        .modal-overlay.active .certificate {
+            transform: scale(1) rotate(0deg);
+        }
+
+        .cert-mon {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .cert-mon::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            background: var(--crimson);
+            border-radius: 50%;
+        }
+
+        .cert-mon::after {
+            content: '';
+            position: absolute;
+            width: 46px;
+            height: 1px;
+            background: var(--gold);
+            transform: rotate(45deg);
+        }
+
+        .cert-subtitle {
+            font-size: 0.8rem;
+            letter-spacing: 0.3em;
+            color: var(--gold);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .cert-title {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--white);
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .cert-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, var(--gold), transparent);
+            margin: 1.5rem 0;
+        }
+
+        .cert-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 2rem;
+        }
+
+        .cert-details span {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .cert-blessing {
+            font-family: var(--font-display);
+            font-style: italic;
+            color: var(--gold);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .cert-btn {
+            background-color: transparent;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            font-family: var(--font-display);
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            font-size: 0.85rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            border-radius: 6px;
+            text-transform: uppercase;
+            transition: var(--transition-smooth);
+        }
+
+        .cert-btn:hover {
+            background-color: var(--gold);
+            color: #0f0f14;
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        /* Footer Section */
+        footer {
+            background-color: #050507;
+            padding: 5rem 4rem;
+            border-top: 1px solid var(--border-dark);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .footer-mon {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--border-dark);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-mon:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px var(--gold-glow);
+        }
+
+        .footer-mon::before {
+            content: '侍';
+            font-family: var(--font-display);
+            color: var(--border-dark);
+            font-size: 1.2rem;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-mon:hover::before {
+            color: var(--gold);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .footer-links a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-credit {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        .footer-credit span {
+            color: var(--crimson);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1024px) {
+            #hero {
+                grid-template-columns: 1fr;
+                height: auto;
+                min-height: 100vh;
+                padding-top: 8rem;
+                padding-bottom: 4rem;
+                text-align: center;
+            }
+
+            .hero-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+                align-items: center;
+            }
+
+            .hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-visuals {
+                height: 450px;
+                margin-top: 2rem;
+            }
+
+            .forge-container {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .forge-viewer {
+                order: -1;
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 1.2rem 1.5rem;
+            }
+            
+            header.scrolled {
+                padding: 0.8rem 1.5rem;
+            }
+
+            nav {
+                display: none; /* Hide full nav on small screens for simplicity */
+            }
+
+            section {
+                padding: 5rem 1.5rem;
+            }
+
+            .hero-content {
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+            .hero-kanji-bg {
+                font-size: 35vw;
+                left: 10%;
+                top: 30%;
+            }
+
+            .hero-visuals {
+                height: 350px;
+            }
+
+            .samurai-img {
+                max-height: 50vh;
+            }
+
+            .armory-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .forge-panel {
+                padding: 1.5rem;
+            }
+
+            .forge-options {
+                grid-template-columns: 1fr;
+            }
+
+            .virtues-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                cursor: default; /* Revert cursor on mobile */
+            }
+
+            .cursor-dot, .cursor-outline {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Background Canvas for ink drips and forge sparks -->
+    <canvas id="cursor-canvas"></canvas>
+
+    <!-- Header / Navbar -->
+    <header id="site-header">
+        <a href="#" class="logo">
+            <div class="logo-mon"></div>
+            BUSHIDO<span>.</span>
+        </a>
+        <nav>
+            <a href="#hero" class="active">Way</a>
+            <a href="#armory">Armory</a>
+            <a href="#forge">Forge</a>
+            <a href="#dojo">Dojo</a>
+        </nav>
+        <button class="audio-toggle" id="music-btn" aria-label="Toggle Atmosphere Sound">
+            <span style="margin-right: 5px;">Atmosphere</span>
+            <div class="audio-wave">
+                <div class="audio-bar"></div>
+                <div class="audio-bar"></div>
+                <div class="audio-bar"></div>
+                <div class="audio-bar"></div>
+            </div>
+        </button>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="hero">
+            <div class="hero-kanji-bg">武士道</div>
+            <div class="hero-content">
+                <span class="hero-subtitle">Spirit of the Shogun</span>
+                <div class="hero-title-wrap">
+                    <h1 class="hero-title">
+                        THE WAY OF<br>
+                        <span>THE BLADE</span>
+                    </h1>
+                </div>
+                <p class="hero-description">
+                    Embrace the steel, live by the code. We invite you to step into the sacred domain of traditional craftsmanship, historical weaponry, and the eternal virtues of the samurai.
+                </p>
+                <div class="btn-wrapper">
+                    <a href="#armory" class="btn" id="hero-cta">
+                        Draw Your Sword
+                    </a>
+                    <div class="slash-line"></div>
+                </div>
+            </div>
+            <div class="hero-visuals">
+                <div class="hero-sun"></div>
+                <div class="hero-samurai-container">
+                    <div class="hero-samurai-wrapper">
+                        <img src="assets/samurai_silhouette.png" alt="Samurai Silhouette" class="samurai-img">
+                        <div class="samurai-shadow"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="fog-gradient"></div>
+        </section>
+
+        <!-- The Armory: 6 Legendary Weapons Showcase -->
+        <section id="armory">
+            <div class="section-header">
+                <div class="section-kanji">武器</div>
+                <span class="section-subtitle">The Arsenal</span>
+                <h2 class="section-title">Legendary Blades</h2>
+            </div>
+            <div class="armory-grid">
+                <!-- Katana -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-katana">
+                        <div class="weapon-front">
+                            <img src="assets/katana_wallpaper.png" alt="Katana" class="weapon-bg-image">
+                            <span class="weapon-label">Nihonto</span>
+                            <div class="weapon-title-group">
+                                <h3>Katana</h3>
+                                <div class="weapon-kanji">刀</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Long Sword</span></div>
+                                <div>Average Length: <span>60-73 cm</span></div>
+                                <div>Weight: <span>~1.1 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/katana_wallpaper.png" download="Katana_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Katana Lore</h4>
+                                    <p>The legendary curved, single-edged soul of the samurai. Forged through weeks of folding Tamahagane steel, it represented the wielder's honor. It was worn tucked edge-up in the belt (obi) for quick draws.</p>
+                                    <div class="zen-quote">"The blade is the soul of the Samurai. To neglect the blade is to lose the self."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wakizashi -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-wakizashi">
+                        <div class="weapon-front">
+                            <img src="assets/wakizashi_wallpaper.png" alt="Wakizashi" class="weapon-bg-image">
+                            <span class="weapon-label">Daisho Companion</span>
+                            <div class="weapon-title-group">
+                                <h3>Wakizashi</h3>
+                                <div class="weapon-kanji">脇差</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Short Sword</span></div>
+                                <div>Average Length: <span>30-60 cm</span></div>
+                                <div>Weight: <span>~0.75 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/wakizashi_wallpaper.png" download="Wakizashi_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Wakizashi Lore</h4>
+                                    <p>The companion blade. Together with the Katana, they formed the 'Daisho' pair, a visual signature of the Samurai class. Worn indoors where the long sword was prohibited, it served as close defense and ritual honor.</p>
+                                    <div class="zen-quote">"In confinement, the short blade carves out destiny."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tanto -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-tanto">
+                        <div class="weapon-front">
+                            <img src="assets/tanto_wallpaper.png" alt="Tanto" class="weapon-bg-image">
+                            <span class="weapon-label">Dagger</span>
+                            <div class="weapon-title-group">
+                                <h3>Tanto</h3>
+                                <div class="weapon-kanji">短刀</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Dagger</span></div>
+                                <div>Average Length: <span>15-30 cm</span></div>
+                                <div>Weight: <span>~0.35 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/tanto_wallpaper.png" download="Tanto_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Tanto Lore</h4>
+                                    <p>A straight or slightly curved dagger, mainly used for piercing armor in close combat. Its robust spine made it a devastating stabbing weapon. Often carried hidden by women and warriors alike.</p>
+                                    <div class="zen-quote">"Hidden beneath the silk lies the silent resolve."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nodachi -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-nodachi">
+                        <div class="weapon-front">
+                            <img src="assets/nodachi_wallpaper.png" alt="Nodachi" class="weapon-bg-image">
+                            <span class="weapon-label">Great Sword</span>
+                            <div class="weapon-title-group">
+                                <h3>Nodachi</h3>
+                                <div class="weapon-kanji">野太刀</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Great Sword</span></div>
+                                <div>Average Length: <span>90-120 cm</span></div>
+                                <div>Weight: <span>~2.2 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/nodachi_wallpaper.png" download="Nodachi_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Nodachi Lore</h4>
+                                    <p>The massive battlefield greatsword. Due to its extreme length, it was carried slung across the back or held in hand by an attendant. Used to slice through cavalry legs and keep infantry at bay on open ground.</p>
+                                    <div class="zen-quote">"One swing clears the forest; one strike splits the wind."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tachi -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-tachi">
+                        <div class="weapon-front">
+                            <img src="assets/tachi_wallpaper.png" alt="Tachi" class="weapon-bg-image">
+                            <span class="weapon-label">Cavalry Blade</span>
+                            <div class="weapon-title-group">
+                                <h3>Tachi</h3>
+                                <div class="weapon-kanji">太刀</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Slung Sword</span></div>
+                                <div>Average Length: <span>70-80 cm</span></div>
+                                <div>Weight: <span>~1.3 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/tachi_wallpaper.png" download="Tachi_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Tachi Lore</h4>
+                                    <p>Predating the Katana, the Tachi was designed for cavalry warfare. It features a deeper curvature and is slung from cords, hanging edge-down. Its sweeping shape allowed sweeping downward slashes from horseback.</p>
+                                    <div class="zen-quote">"From the saddle, the crescent steel sweeps the horizon."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Naginata -->
+                <div class="weapon-card-container">
+                    <div class="weapon-card" id="card-naginata">
+                        <div class="weapon-front">
+                            <img src="assets/naginata_wallpaper.png" alt="Naginata" class="weapon-bg-image">
+                            <span class="weapon-label">Polearm</span>
+                            <div class="weapon-title-group">
+                                <h3>Naginata</h3>
+                                <div class="weapon-kanji">薙刀</div>
+                            </div>
+                            <div class="weapon-specs">
+                                <div>Classification: <span>Glaive / Polearm</span></div>
+                                <div>Average Length: <span>180-240 cm</span></div>
+                                <div>Weight: <span>~1.8 kg</span></div>
+                            </div>
+                            <div class="weapon-actions">
+                                <button class="weapon-btn primary inspect-btn">Inspect</button>
+                                <a href="assets/naginata_wallpaper.png" download="Naginata_Wallpaper.png" class="weapon-btn secondary">Wallpaper</a>
+                            </div>
+                        </div>
+                        <div class="weapon-back">
+                            <div class="weapon-history">
+                                <div>
+                                    <h4>Naginata Lore</h4>
+                                    <p>The elegant polearm featuring a curved blade mounted on a long wooden shaft. Highly favored by foot soldiers, warrior monks (Sohei), and female defenders (Onna-musha) to neutralize reach disadvantages.</p>
+                                    <div class="zen-quote">"The reach of the spear, the slice of the blade, the mind of the storm."</div>
+                                </div>
+                                <div class="weapon-actions">
+                                    <button class="weapon-btn primary back-btn">Return</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="fog-gradient"></div>
+        </section>
+
+        <!-- The Forge: Interactive customizer -->
+        <section id="forge">
+            <div class="section-header">
+                <div class="section-kanji">鍛冶</div>
+                <span class="section-subtitle">Blacksmith</span>
+                <h2 class="section-title">Forge of the Soul</h2>
+            </div>
+            
+            <div class="forge-container">
+                <!-- Customizer Panel -->
+                <div class="forge-panel">
+                    <div class="forge-group">
+                        <label class="forge-label">
+                            Blade Steel
+                            <span id="label-steel">Tamahagane (Classic Grey)</span>
+                        </label>
+                        <div class="forge-options">
+                            <div class="forge-opt active" data-type="steel" data-value="tamahagane" data-desc="Tamahagane (Classic Grey)">Tamahagane</div>
+                            <div class="forge-opt" data-type="steel" data-value="damascus" data-desc="Damascus (Folded Carbon)">Damascus</div>
+                            <div class="forge-opt" data-type="steel" data-value="obsidian" data-desc="Obsidian (Shadow Black)">Obsidian</div>
+                        </div>
+                    </div>
+
+                    <div class="forge-group">
+                        <label class="forge-label">
+                            Hamon temper line
+                            <span id="label-hamon">Suguha (Straight)</span>
+                        </label>
+                        <div class="forge-options">
+                            <div class="forge-opt active" data-type="hamon" data-value="suguha" data-desc="Suguha (Straight)">Suguha</div>
+                            <div class="forge-opt" data-type="hamon" data-value="midare" data-desc="Midare (Wavy Waves)">Midare</div>
+                            <div class="forge-opt" data-type="hamon" data-value="choji" data-desc="Choji (Clove Flowers)">Choji</div>
+                        </div>
+                    </div>
+
+                    <div class="forge-group">
+                        <label class="forge-label">
+                            Tsuba (Handguard) Style
+                            <span id="label-tsuba">Crane Mon (Brushed Gold)</span>
+                        </label>
+                        <div class="forge-options">
+                            <div class="forge-opt active" data-type="tsuba" data-value="crane" data-desc="Crane Mon (Brushed Gold)">Crane Mon</div>
+                            <div class="forge-opt" data-type="tsuba" data-value="sakura" data-desc="Sakura Petal (Iron)">Sakura Petal</div>
+                            <div class="forge-opt" data-type="tsuba" data-value="dragon" data-desc="Dragon scale (Steel)">Dragon Scale</div>
+                        </div>
+                    </div>
+
+                    <div class="forge-group">
+                        <label class="forge-label">
+                            Tsuka-Ito (Hilt Wrap Color)
+                        </label>
+                        <div class="color-dots">
+                            <div class="color-dot-opt color-crimson active" data-type="wrap" data-value="crimson" data-desc="Blood Crimson"></div>
+                            <div class="color-dot-opt color-black" data-type="wrap" data-value="black" data-desc="Shadow Black"></div>
+                            <div class="color-dot-opt color-gold" data-type="wrap" data-value="gold" data-desc="Imperial Gold"></div>
+                        </div>
+                    </div>
+
+                    <button class="forge-submit-btn" id="forge-btn">Forge Blade</button>
+                </div>
+
+                <!-- Interactive SVG Viewer -->
+                <div class="forge-viewer">
+                    <div class="forge-viewer-glow" id="viewer-glow"></div>
+                    <!-- Live SVG Katana -->
+                    <svg id="katana-svg" viewBox="0 0 600 200" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Definitions for Gradients and Hamon Patterns -->
+                        <defs>
+                            <!-- Steel Gradients -->
+                            <linearGradient id="tamahagane-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#2a2a2e" />
+                                <stop class="steel-glint" offset="50%" stop-color="#eeeeee" />
+                                <stop offset="100%" stop-color="#4a4a50" />
+                            </linearGradient>
+                            
+                            <linearGradient id="damascus-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#151518" />
+                                <stop class="steel-glint" offset="40%" stop-color="#777780" />
+                                <stop offset="50%" stop-color="#2a2a30" />
+                                <stop offset="70%" stop-color="#888895" />
+                                <stop offset="100%" stop-color="#1c1c20" />
+                            </linearGradient>
+                            
+                            <linearGradient id="obsidian-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#050505" />
+                                <stop class="steel-glint" offset="50%" stop-color="#3c3d42" />
+                                <stop offset="100%" stop-color="#121214" />
+                            </linearGradient>
+
+                            <!-- Wrap gradients -->
+                            <linearGradient id="wrap-crimson-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#e6222f" />
+                                <stop offset="100%" stop-color="#7a0a0f" />
+                            </linearGradient>
+                            <linearGradient id="wrap-black-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#3a3a40" />
+                                <stop offset="100%" stop-color="#0c0c0e" />
+                            </linearGradient>
+                            <linearGradient id="wrap-gold-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#dfba73" />
+                                <stop offset="100%" stop-color="#8c6c2b" />
+                            </linearGradient>
+
+                            <!-- Hamon pattern filters and masks -->
+                            <pattern id="damascus-waves" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 0 10 Q 5 5 10 10 T 20 10" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"/>
+                                <path d="M 0 0 Q 5 5 10 0 T 20 0" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"/>
+                            </pattern>
+                        </defs>
+
+                        <!-- Wooden Stand (Katanakake) -->
+                        <g id="kake-stand" fill="#141416" stroke="rgba(197, 160, 89, 0.2)" stroke-width="1.5">
+                            <!-- Left support -->
+                            <path d="M 120 120 Q 110 150 110 180 L 130 180 Q 130 155 135 130 Z" />
+                            <path d="M 105 120 Q 120 125 135 120 L 130 110 Q 120 115 110 110 Z" />
+                            <!-- Right support -->
+                            <path d="M 480 120 Q 490 150 490 180 L 470 180 Q 470 155 465 130 Z" />
+                            <path d="M 495 120 Q 480 125 465 120 L 470 110 Q 480 115 490 110 Z" />
+                            <!-- Bottom horizontal bar -->
+                            <rect x="110" y="170" width="380" height="10" rx="3" fill="#0c0c0e" />
+                        </g>
+
+                        <!-- Sword Assembly -->
+                        <g id="sword-group" transform="translate(10, 5)">
+                            
+                            <!-- 1. The Blade (Nagasa) -->
+                            <!-- Base Steel -->
+                            <path id="blade-steel" d="M 180 95 Q 360 88 520 74 L 540 68 L 525 80 Q 360 97 180 103 Z" fill="url(#tamahagane-grad)" stroke="#1a1a1c" stroke-width="0.5"/>
+                            
+                            <!-- Hamon Line Overlay (Altered by JS) -->
+                            <path id="blade-hamon" d="M 180 102 Q 360 96 525 79 L 522 80 Q 360 96 180 102 Z" fill="rgba(245,245,247,0.35)" filter="blur(0.5px)" />
+                            
+                            <!-- Damascus texture layer (shown only if Damascus selected) -->
+                            <path id="blade-texture" d="M 180 95 Q 360 88 520 74 L 540 68 L 525 80 Q 360 97 180 103 Z" fill="url(#damascus-waves)" opacity="0" pointer-events="none" />
+                            
+                            <!-- Habaki (Blade Collar) - always gold/brass -->
+                            <path id="habaki" d="M 165 95 L 180 95 L 180 103 L 165 103 Z" fill="url(#wrap-gold-grad)" stroke="#4a3b1a" stroke-width="0.5" />
+
+                            <!-- 2. The Tsuba (Handguard) (Replaced by JS shape and fills) -->
+                            <!-- Crane Tsuba (Default) -->
+                            <g id="sword-tsuba">
+                                <ellipse cx="160" cy="99" rx="12" ry="24" fill="#c5a059" stroke="#685023" stroke-width="1.5" />
+                                <ellipse cx="160" cy="99" rx="6" ry="14" fill="#1e1e24" stroke="none" />
+                                <circle cx="160" cy="87" r="2" fill="#7a0a0f" />
+                                <circle cx="160" cy="111" r="2" fill="#7a0a0f" />
+                            </g>
+
+                            <!-- 3. The Tsuka (Hilt) -->
+                            <g id="hilt-group">
+                                <!-- Hilt Underlay (Ray skin/Samegawa - usually white/cream) -->
+                                <path d="M 50 101 Q 105 100 150 99 L 150 99 L 150 106 L 50 101 Z" fill="#eeeeee" />
+                                
+                                <!-- Hilt Wrap (Tsuka-Ito) Diamonds (Colored by JS) -->
+                                <g id="tsuka-ito-wrap" fill="url(#wrap-crimson-grad)">
+                                    <!-- Segment 1 -->
+                                    <path d="M 50 101 L 62 97 L 68 105 L 56 108 Z" />
+                                    <path d="M 62 108 L 74 97 L 80 105 L 68 108 Z" />
+                                    <!-- Segment 2 -->
+                                    <path d="M 74 108 L 86 97 L 92 105 L 80 108 Z" />
+                                    <path d="M 86 108 L 98 97 L 104 105 L 92 108 Z" />
+                                    <!-- Segment 3 -->
+                                    <path d="M 98 108 L 110 97 L 116 105 L 104 108 Z" />
+                                    <path d="M 110 108 L 122 97 L 128 105 L 116 108 Z" />
+                                    <!-- Segment 4 -->
+                                    <path d="M 122 108 L 134 97 L 140 105 L 128 108 Z" />
+                                    <path d="M 134 108 L 146 97 L 150 105 L 140 108 Z" />
+                                </g>
+                                
+                                <!-- Kashira (Pommel) - gold/brass -->
+                                <path d="M 45 101 C 45 96 52 96 52 107 C 52 108 45 106 45 101 Z" fill="url(#wrap-gold-grad)" stroke="#4a3b1a" stroke-width="0.5" />
+                            </g>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="fog-gradient"></div>
+        </section>
+
+        <!-- Dojo: 7 Virtues of Bushido -->
+        <section id="dojo">
+            <div class="section-header">
+                <div class="section-kanji">武士道</div>
+                <span class="section-subtitle">The Samurai Code</span>
+                <h2 class="section-title">Code of the Bushido</h2>
+            </div>
+            <p class="dojo-intro">
+                More than mastery of the sword, a true warrior values the mastery of the spirit. The Bushido code comprises the seven core virtues that guided the samurai through both peace and bloody conflicts.
+            </p>
+            <div class="virtues-grid">
+                <!-- Gi -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">義</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue I</div>
+                        <h3 class="virtue-title">Gi</h3>
+                        <span class="virtue-romanji">Rectitude & Justice</span>
+                    </div>
+                    <p class="virtue-desc">
+                        Be acutely honest in all dealings. Believe in justice, not from other people, but from yourself. To a true warrior, there are no shades of gray in the regard of honesty and justice.
+                    </p>
+                </div>
+
+                <!-- Yu -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">勇</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue II</div>
+                        <h3 class="virtue-title">Yu</h3>
+                        <span class="virtue-romanji">Heroic Courage</span>
+                    </div>
+                    <p class="virtue-desc">
+                        Rise up above the masses of people who are afraid to act. Hiding like a turtle in a shell is not living. A samurai must have heroic courage. It is absolutely risky. It is dangerous.
+                    </p>
+                </div>
+
+                <!-- Jin -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">仁</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue III</div>
+                        <h3 class="virtue-title">Jin</h3>
+                        <span class="virtue-romanji">Benevolence</span>
+                    </div>
+                    <p class="virtue-desc">
+                        Through intense training the samurai becomes quick and strong. They develop a power that must be used for the good of all. They have compassion. They help their fellow man at every opportunity.
+                    </p>
+                </div>
+
+                <!-- Rei -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">礼</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue IV</div>
+                        <h3 class="virtue-title">Rei</h3>
+                        <span class="virtue-romanji">Respect</span>
+                    </div>
+                    <p class="virtue-desc">
+                        Samurai have no reason to be cruel. They do not need to prove their strength. A samurai is courteous even to his enemies. Without this outward show of respect, we are nothing more than animals.
+                    </p>
+                </div>
+
+                <!-- Makoto -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">誠</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue V</div>
+                        <h3 class="virtue-title">Makoto</h3>
+                        <span class="virtue-romanji">Honesty</span>
+                    </div>
+                    <p class="virtue-desc">
+                        When a samurai says they will perform an action, it is as good as done. Nothing will stop them from completing what they have said they will do. They do not have to 'give their word'.
+                    </p>
+                </div>
+
+                <!-- Meiyo -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">名誉</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue VI</div>
+                        <h3 class="virtue-title">Meiyo</h3>
+                        <span class="virtue-romanji">Honor</span>
+                    </div>
+                    <p class="virtue-desc">
+                        The true samurai has only one judge of their honor, and this is themselves. Decisions you make and how these decisions are carried out are a reflection of who you truly are.
+                    </p>
+                </div>
+
+                <!-- Chugi -->
+                <div class="virtue-card">
+                    <span class="virtue-kanji">忠義</span>
+                    <div class="virtue-header">
+                        <div class="virtue-num">Virtue VII</div>
+                        <h3 class="virtue-title">Chugi</h3>
+                        <span class="virtue-romanji">Loyalty</span>
+                    </div>
+                    <p class="virtue-desc">
+                        To those they are responsible for, samurai remain fiercely true. For those they protect, they remain unswervingly loyal. A warrior's words are like footprints: they can be traced wherever they go.
+                    </p>
+                </div>
+            </div>
+            <div class="fog-gradient"></div>
+        </section>
+    </main>
+
+    <!-- Certificate Modal (Forge Complete) -->
+    <div class="modal-overlay" id="forge-modal">
+        <div class="certificate">
+            <div class="cert-mon"></div>
+            <span class="cert-subtitle">Shogunate Registry</span>
+            <h3 class="cert-title" id="cert-weapon-name">MUMEI KATANA</h3>
+            <div class="cert-divider"></div>
+            <div class="cert-details">
+                <p>Blade steel: <span id="cert-steel">Tamahagane</span></p>
+                <p>Hamon pattern: <span id="cert-hamon">Suguha</span></p>
+                <p>Hilt wrap color: <span id="cert-wrap">Crimson</span></p>
+                <p>Handguard (Tsuba): <span id="cert-tsuba">Crane Mon</span></p>
+            </div>
+            <p class="cert-blessing">
+                "May this blade be drawn only in defense of the innocent, forged in flame, cooled in water, tempered by honor."
+            </p>
+            <button class="cert-btn" id="modal-close">Close Registry</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-mon"></div>
+        <div class="footer-links">
+            <a href="#hero">Way</a>
+            <a href="#armory">Armory</a>
+            <a href="#forge">Forge</a>
+            <a href="#dojo">Dojo</a>
+        </div>
+        <p class="footer-credit">
+            © 2026 BUSHIDO DOJO. ALL RIGHTS RESERVED. FORGED WITH <span>CRIMSON STEEL</span>.
+        </p>
+    </footer>
+
+    <!-- Interactive Scripts -->
+    <script>
+        /* =========================================================================
+           1. CUSTOM CURSOR & CANVAS TRAIL (Ink & Sparks)
+           ========================================================================= */
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const canvas = document.getElementById('cursor-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+        let cursorOuterX = 0, cursorOuterY = 0;
+        let isMoving = false;
+        let moveTimeout;
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // Mouse move tracker
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            
+            isMoving = true;
+            clearTimeout(moveTimeout);
+            moveTimeout = setTimeout(() => isMoving = false, 150);
+
+            // Spawn trail particles based on movement
+            if (window.innerWidth > 768) {
+                // Ink droplet
+                if (Math.random() < 0.18) {
+                    particles.push(new Particle(mouseX, mouseY, 'ink'));
+                }
+                // Spark particles
+                if (Math.random() < 0.4) {
+                    particles.push(new Particle(mouseX, mouseY, 'spark'));
+                }
+            }
+        });
+
+        // Click interaction: Sword slash on canvas
+        window.addEventListener('click', (e) => {
+            // Spawn sparks and sword cut slash lines
+            const isClickable = e.target.closest('a, button, .forge-opt, .color-dot-opt');
+            
+            // Create canvas slash effect
+            createSlashEffect(e.clientX, e.clientY);
+            
+            // Play sword slash/clang audio programmatically
+            if (isClickable) {
+                if (e.target.closest('#forge-btn')) {
+                    // Handled inside forge handler to wait for anvil timing
+                } else {
+                    playSlashSound();
+                }
+            } else {
+                playSlashSound();
+            }
+        });
+
+        // Interpolation for smooth cursor drift
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.2;
+            cursorY += (mouseY - cursorY) * 0.2;
+            
+            cursorOuterX += (mouseX - cursorOuterX) * 0.08;
+            cursorOuterY += (mouseY - cursorOuterY) * 0.08;
+            
+            if (cursorDot) {
+                cursorDot.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0)`;
+            }
+            if (cursorOutline) {
+                cursorOutline.style.transform = `translate3d(${cursorOuterX}px, ${cursorOuterY}px, 0)`;
+            }
+            
+            requestAnimationFrame(animateCursor);
+        }
+        requestAnimationFrame(animateCursor);
+
+        // Hover events for all interactive tags
+        document.addEventListener('mouseover', (e) => {
+            const target = e.target.closest('a, button, .weapon-card-container, .forge-opt, .color-dot-opt, .virtue-card');
+            if (target) {
+                cursorOutline.classList.add('cursor-hover');
+                cursorDot.classList.add('cursor-hover-dot');
+            } else {
+                cursorOutline.classList.remove('cursor-hover');
+                cursorDot.classList.remove('cursor-hover-dot');
+            }
+        });
+
+        window.addEventListener('mousedown', () => {
+            cursorOutline.classList.add('cursor-active');
+            cursorDot.classList.add('cursor-active-dot');
+        });
+
+        window.addEventListener('mouseup', () => {
+            cursorOutline.classList.remove('cursor-active');
+            cursorDot.classList.remove('cursor-active-dot');
+        });
+
+        // Particle System Engine
+        const particles = [];
+        const slashes = [];
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'ink' or 'spark'
+                this.vx = (Math.random() - 0.5) * (type === 'ink' ? 1.5 : 5);
+                this.vy = (Math.random() - 0.5) * (type === 'ink' ? 1.5 : 5) - (type === 'spark' ? 2 : 0);
+                this.radius = type === 'ink' ? Math.random() * 8 + 3 : Math.random() * 3 + 1;
+                this.alpha = 1;
+                this.life = type === 'ink' ? 0.015 : 0.025;
+                this.gravity = type === 'ink' ? 0.005 : 0.12;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.alpha -= this.life;
+                if (this.type === 'ink') {
+                    this.radius += 0.12; // sumi-e ink bleeding spread
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                if (this.type === 'ink') {
+                    ctx.fillStyle = `rgba(18, 18, 22, ${this.alpha})`;
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = `rgba(230, 34, 47, ${this.alpha})`;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#c91823';
+                    ctx.fill();
+                    // Spark gold core
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius * 0.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff';
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        class SlashEffect {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.angle = (Math.random() - 0.5) * 0.5 - 0.2; // slight diagonal angle
+                this.length = Math.random() * 120 + 80;
+                this.width = Math.random() * 3 + 2;
+                this.alpha = 1.0;
+            }
+
+            update() {
+                this.alpha -= 0.07;
+            }
+
+            draw() {
+                const x1 = this.x - Math.cos(this.angle) * (this.length / 2);
+                const y1 = this.y - Math.sin(this.angle) * (this.length / 2);
+                const x2 = this.x + Math.cos(this.angle) * (this.length / 2);
+                const y2 = this.y + Math.sin(this.angle) * (this.length / 2);
+
+                ctx.save();
+                // Golden/Red outer glow
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(201, 24, 35, ${this.alpha})`;
+                ctx.lineWidth = this.width * 2.5;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#e6222f';
+                ctx.stroke();
+
+                // White core strike
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = `rgba(255, 255, 255, ${this.alpha})`;
+                ctx.lineWidth = this.width;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function createSlashEffect(x, y) {
+            slashes.push(new SlashEffect(x, y));
+            // Trigger 15 heavy sparks in a burst
+            for (let i = 0; i < 15; i++) {
+                particles.push(new Particle(x, y, 'spark'));
+            }
+        }
+
+        // Particle rendering loop
+        function drawCanvas() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Update & Draw particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0 || p.radius <= 0.1) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // Update & Draw slashes
+            for (let i = slashes.length - 1; i >= 0; i--) {
+                const s = slashes[i];
+                s.update();
+                s.draw();
+                if (s.alpha <= 0) {
+                    slashes.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(drawCanvas);
+        }
+        drawCanvas();
+
+
+        /* =========================================================================
+           2. 3D HERO PARALLAX (Samurai Silhouette, Rising Sun, Kanji Backdrop)
+           ========================================================================= */
+        const heroSamurai = document.querySelector('.hero-samurai-wrapper');
+        const heroSun = document.querySelector('.hero-sun');
+        const heroKanji = document.querySelector('.hero-kanji-bg');
+
+        document.addEventListener('mousemove', (e) => {
+            if (window.innerWidth > 1024) {
+                // Calculate rotation based on center of screen
+                const xAxis = (window.innerWidth / 2 - e.clientX) / 25;
+                const yAxis = (window.innerHeight / 2 - e.clientY) / 25;
+
+                // Rotates samurai wrap
+                if (heroSamurai) {
+                    heroSamurai.style.transform = `rotateY(${-xAxis}deg) rotateX(${yAxis}deg)`;
+                }
+
+                // Shifting Sun (Parallax)
+                if (heroSun) {
+                    heroSun.style.transform = `translate3d(${xAxis * 1.8}px, ${yAxis * 1.8}px, 0)`;
+                }
+
+                // Shifting Kanji behind (Subtle parallax)
+                if (heroKanji) {
+                    heroKanji.style.transform = `translate3d(${-xAxis * 0.8}px, ${-yAxis * 0.8}px, 0)`;
+                }
+            }
+        });
+
+
+        /* =========================================================================
+           3. INTERACTIVE ARMORY (Card flipping mechanics)
+           ========================================================================= */
+        const inspectButtons = document.querySelectorAll('.inspect-btn');
+        const backButtons = document.querySelectorAll('.back-btn');
+
+        inspectButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const card = e.target.closest('.weapon-card');
+                if (card) card.classList.add('flipped');
+            });
+        });
+
+        backButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const card = e.target.closest('.weapon-card');
+                if (card) card.classList.remove('flipped');
+            });
+        });
+
+
+        /* =========================================================================
+           4. FORGE CUSTOMIZER (Interactive Katana Design)
+           ========================================================================= */
+        // Elements
+        const forgeOpts = document.querySelectorAll('.forge-opt, .color-dot-opt');
+        const labelSteel = document.getElementById('label-steel');
+        const labelHamon = document.getElementById('label-hamon');
+        const labelTsuba = document.getElementById('label-tsuba');
+        
+        const bladeSteelPath = document.getElementById('blade-steel');
+        const bladeHamonPath = document.getElementById('blade-hamon');
+        const bladeTexturePath = document.getElementById('blade-texture');
+        const tsukaItoWrap = document.getElementById('tsuka-ito-wrap');
+        const swordTsuba = document.getElementById('sword-tsuba');
+        const viewerGlow = document.getElementById('viewer-glow');
+        const forgeBtn = document.getElementById('forge-btn');
+
+        // Modal elements
+        const forgeModal = document.getElementById('forge-modal');
+        const modalClose = document.getElementById('modal-close');
+        const certWeaponName = document.getElementById('cert-weapon-name');
+        const certSteel = document.getElementById('cert-steel');
+        const certHamon = document.getElementById('cert-hamon');
+        const certWrap = document.getElementById('cert-wrap');
+        const certTsuba = document.getElementById('cert-tsuba');
+
+        // Customizer Config state
+        const config = {
+            steel: 'tamahagane',
+            hamon: 'suguha',
+            tsuba: 'crane',
+            wrap: 'crimson',
+            steelLabel: 'Tamahagane (Classic Grey)',
+            hamonLabel: 'Suguha (Straight)',
+            tsubaLabel: 'Crane Mon (Brushed Gold)',
+            wrapLabel: 'Blood Crimson'
+        };
+
+        // Blade Names generator for certificate
+        const firstNames = ['Shadow', 'Demon', 'Crimson', 'Storm', 'Honorable', 'Spectral', 'Whispering', 'Divine', 'Ancient', 'Silent'];
+        const lastNames = ['Blade', 'Serpent', 'Lotus', 'Wind', 'Talon', 'Heart', 'Spirit', 'Bite', 'Glow', 'Slayer'];
+
+        function generateBladeName() {
+            const f = firstNames[Math.floor(Math.random() * firstNames.length)];
+            const l = lastNames[Math.floor(Math.random() * lastNames.length)];
+            return `${f} ${l}`.toUpperCase();
+        }
+
+        // Tsuba shapes (custom path strings)
+        const tsubaShapes = {
+            crane: `<ellipse cx="160" cy="99" rx="12" ry="24" fill="#c5a059" stroke="#685023" stroke-width="1.5" />
+                    <ellipse cx="160" cy="99" rx="6" ry="14" fill="#1e1e24" stroke="none" />
+                    <circle cx="160" cy="87" r="2" fill="#7a0a0f" />
+                    <circle cx="160" cy="111" r="2" fill="#7a0a0f" />`,
+            
+            sakura: `<ellipse cx="160" cy="99" rx="15" ry="22" fill="#4a4a4f" stroke="#222" stroke-width="1.5" />
+                     <circle cx="160" cy="82" r="3" fill="#000" />
+                     <circle cx="160" cy="116" r="3" fill="#000" />
+                     <path d="M 152 90 Q 160 92 168 90" fill="none" stroke="#222" />
+                     <path d="M 152 108 Q 160 106 168 108" fill="none" stroke="#222" />`,
+            
+            dragon: `<ellipse cx="160" cy="99" rx="14" ry="26" fill="#1a1a20" stroke="#c5a059" stroke-width="1" />
+                     <ellipse cx="160" cy="99" rx="9" ry="18" fill="none" stroke="#7a0a0f" stroke-width="1.5" />
+                     <circle cx="152" cy="99" r="2" fill="#fff" />
+                     <circle cx="168" cy="99" r="2" fill="#fff" />`
+        };
+
+        // Hamon paths
+        const hamonPaths = {
+            suguha: `M 180 102 Q 360 96 525 79 L 522 80 Q 360 96 180 102 Z`, // straight
+            midare: `M 180 102 Q 220 98 250 101 T 320 96 T 390 94 T 460 88 T 525 79 L 522 80 Q 460 89 390 95 T 320 97 T 250 102 T 180 102 Z`, // wavy
+            choji: `M 180 102 C 200 97 210 104 220 101 C 230 98 240 104 250 100 C 270 96 280 103 290 99 C 310 95 320 102 330 97 C 350 93 360 100 370 95 C 390 91 400 98 410 93 C 430 89 440 96 450 91 C 470 87 480 94 490 89 C 510 84 515 90 525 79 L 522 80 Q 360 96 180 102 Z` // serrated/cloves
+        };
+
+        forgeOpts.forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                const target = e.currentTarget;
+                const type = target.getAttribute('data-type');
+                const value = target.getAttribute('data-value');
+                const desc = target.getAttribute('data-desc');
+
+                // Clear previous active state inside option groups
+                if (type === 'wrap') {
+                    document.querySelectorAll('.color-dot-opt').forEach(dot => dot.classList.remove('active'));
+                } else {
+                    document.querySelectorAll(`.forge-opt[data-type="${type}"]`).forEach(btn => btn.classList.remove('active'));
+                }
+                
+                target.classList.add('active');
+
+                // Update config
+                config[type] = value;
+                config[type + 'Label'] = desc;
+
+                // Sync Visuals
+                updateSwordRender();
+                playSlashSound(); // Subtle metal swish click response
+            });
+        });
+
+        function updateSwordRender() {
+            // 1. Blade Steel Update
+            if (config.steel === 'tamahagane') {
+                bladeSteelPath.setAttribute('fill', 'url(#tamahagane-grad)');
+                bladeTexturePath.setAttribute('opacity', '0');
+                labelSteel.textContent = config.steelLabel;
+            } else if (config.steel === 'damascus') {
+                bladeSteelPath.setAttribute('fill', 'url(#damascus-grad)');
+                bladeTexturePath.setAttribute('opacity', '1');
+                labelSteel.textContent = config.steelLabel;
+            } else if (config.steel === 'obsidian') {
+                bladeSteelPath.setAttribute('fill', 'url(#obsidian-grad)');
+                bladeTexturePath.setAttribute('opacity', '0');
+                labelSteel.textContent = config.steelLabel;
+            }
+
+            // 2. Hamon Line Update
+            bladeHamonPath.setAttribute('d', hamonPaths[config.hamon]);
+            labelHamon.textContent = config.hamonLabel;
+
+            // 3. Tsuba Update
+            swordTsuba.innerHTML = tsubaShapes[config.tsuba];
+            labelTsuba.textContent = config.tsubaLabel;
+
+            // 4. Wrap Update
+            tsukaItoWrap.setAttribute('fill', `url(#wrap-${config.wrap}-grad)`);
+        }
+
+        // Click forge button interaction
+        forgeBtn.addEventListener('click', () => {
+            // Animate furnace glowing intensely
+            viewerGlow.classList.add('heating');
+            
+            // Spawn intense sparks in viewer center
+            const rect = document.getElementById('katana-svg').getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            // Audio clang instantly
+            playForgeClang();
+
+            // Heavy sparks splash
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(centerX, centerY, 'spark'));
+            }
+
+            // Lock customizer briefly to simmer
+            forgeBtn.disabled = true;
+            forgeBtn.textContent = "TEMPERING...";
+
+            setTimeout(() => {
+                viewerGlow.classList.remove('heating');
+                forgeBtn.disabled = false;
+                forgeBtn.textContent = "Forge Blade";
+
+                // Populate certificate modal details
+                certWeaponName.textContent = generateBladeName();
+                certSteel.textContent = config.steelLabel;
+                certHamon.textContent = config.hamonLabel;
+                certWrap.textContent = config.wrapLabel;
+                certTsuba.textContent = config.tsubaLabel;
+
+                // Show modal registry
+                forgeModal.classList.add('active');
+                playSlashSound(); // Extra metallic unsheathe sound effect
+            }, 1200);
+        });
+
+        // Close modal
+        modalClose.addEventListener('click', () => {
+            forgeModal.classList.remove('active');
+        });
+
+        // Close modal clicking overlay
+        forgeModal.addEventListener('click', (e) => {
+            if (e.target === forgeModal) {
+                forgeModal.classList.remove('active');
+            }
+        });
+
+
+        /* =========================================================================
+           5. WEB AUDIO SYNTH ENGINE (Ambient & Effects)
+           ========================================================================= */
+        let audioCtx = null;
+        let masterGain = null;
+        let ambientPlaying = false;
+        let fluteInterval;
+
+        const musicBtn = document.getElementById('music-btn');
+
+        function initAudio() {
+            if (audioCtx) return;
+            
+            // Create audio context
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+            
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.18, audioCtx.currentTime); // Lower default volume
+            masterGain.connect(audioCtx.destination);
+        }
+
+        // Toggle ambient background audio
+        musicBtn.addEventListener('click', () => {
+            initAudio();
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!ambientPlaying) {
+                ambientPlaying = true;
+                musicBtn.classList.add('playing');
+                masterGain.gain.linearRampToValueAtTime(0.18, audioCtx.currentTime + 1);
+                
+                // Start ambient flute generation loop
+                playRandomFluteMelody();
+                fluteInterval = setInterval(playRandomFluteMelody, 8000);
+            } else {
+                ambientPlaying = false;
+                musicBtn.classList.remove('playing');
+                masterGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.8);
+                clearInterval(fluteInterval);
+            }
+        });
+
+        // Japanese Pentatonic Scale frequencies (D minor / Hirajoshi)
+        // D4, Eb4, G4, A4, Bb4, D5, Eb5
+        const scaleFrequencies = [293.66, 311.13, 392.00, 440.00, 466.16, 587.33, 622.25];
+
+        function playRandomFluteMelody() {
+            if (!ambientPlaying) return;
+
+            // Generate a mini melody of 2-3 notes
+            const notesToPlay = Math.floor(Math.random() * 2) + 2; 
+            let delayTime = 0;
+
+            for (let i = 0; i < notesToPlay; i++) {
+                const note = scaleFrequencies[Math.floor(Math.random() * scaleFrequencies.length)];
+                const duration = Math.random() * 3 + 2.5; // 2.5 to 5.5 seconds per note
+                
+                setTimeout(() => {
+                    if (ambientPlaying) {
+                        synthesizeShakuhachiNote(note, duration);
+                    }
+                }, delayTime);
+
+                delayTime += (duration - 1) * 1000;
+            }
+        }
+
+        // Shakuhachi Flute Synthesizer voice
+        function synthesizeShakuhachiNote(frequency, duration) {
+            const now = audioCtx.currentTime;
+            
+            // Oscillator - soft hollow triangle
+            const osc = audioCtx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(frequency, now);
+
+            // Modulator (Vibrato)
+            const vibrato = audioCtx.createOscillator();
+            const vibratoGain = audioCtx.createGain();
+            vibrato.frequency.setValueAtTime(4.5 + Math.random() * 2, now); // Vibrato speed
+            vibratoGain.gain.setValueAtTime(frequency * 0.015, now); // Depth
+            
+            vibrato.connect(vibratoGain);
+            vibratoGain.connect(osc.frequency);
+
+            // Breath noise source (breathiness of Japanese bamboo flute)
+            const bufferSize = audioCtx.sampleRate * 2;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            noise.loop = true;
+
+            const noiseFilter = audioCtx.createBiquadFilter();
+            noiseFilter.type = 'bandpass';
+            noiseFilter.frequency.setValueAtTime(frequency, now);
+            noiseFilter.Q.setValueAtTime(8, now); // narrow band breath
+
+            const noiseGain = audioCtx.createGain();
+            noiseGain.gain.setValueAtTime(0.04, now); // subtle noise
+
+            // Master envelope
+            const voiceGain = audioCtx.createGain();
+            voiceGain.gain.setValueAtTime(0.001, now);
+            // Soft flute blow attack
+            voiceGain.gain.linearRampToValueAtTime(0.18, now + 0.5);
+            voiceGain.gain.setValueAtTime(0.18, now + duration - 0.7);
+            // Long fade out
+            voiceGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            // Spacious Feedback Delay Node
+            const delay = audioCtx.createDelay();
+            delay.delayTime.setValueAtTime(0.45, now);
+            const delayFeedback = audioCtx.createGain();
+            delayFeedback.gain.setValueAtTime(0.35, now);
+
+            delay.connect(delayFeedback);
+            delayFeedback.connect(delay);
+
+            // Wiring
+            osc.connect(voiceGain);
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+            noiseGain.connect(voiceGain);
+            
+            voiceGain.connect(masterGain);
+            voiceGain.connect(delay);
+            delay.connect(masterGain);
+
+            // Play voice
+            vibrato.start(now);
+            osc.start(now);
+            noise.start(now);
+
+            vibrato.stop(now + duration + 0.5);
+            osc.stop(now + duration + 0.5);
+            noise.stop(now + duration + 0.5);
+        }
+
+        // Sword Slash Synthesizer (White noise sweep + high-frequency steel ring)
+        function playSlashSound() {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const now = audioCtx.currentTime;
+
+            // 1. Blade Whoosh (Filtered noise sweep)
+            const bufferSize = audioCtx.sampleRate * 0.35; // 350ms
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const whooshFilter = audioCtx.createBiquadFilter();
+            whooshFilter.type = 'bandpass';
+            whooshFilter.Q.setValueAtTime(3.5, now);
+            whooshFilter.frequency.setValueAtTime(150, now);
+            whooshFilter.frequency.exponentialRampToValueAtTime(2200, now + 0.12);
+            whooshFilter.frequency.exponentialRampToValueAtTime(320, now + 0.28);
+
+            const whooshGain = audioCtx.createGain();
+            whooshGain.gain.setValueAtTime(0.001, now);
+            whooshGain.gain.linearRampToValueAtTime(0.65, now + 0.05);
+            whooshGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+
+            noise.connect(whooshFilter);
+            whooshFilter.connect(whooshGain);
+            whooshGain.connect(masterGain);
+
+            // 2. Friction Metal Ring (sine waves harmonics)
+            const metalOscs = [];
+            const ringFrequencies = [980, 1420, 2100, 3200];
+            
+            const metalGain = audioCtx.createGain();
+            metalGain.gain.setValueAtTime(0.001, now);
+            metalGain.gain.linearRampToValueAtTime(0.12, now + 0.02);
+            metalGain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+
+            ringFrequencies.forEach(freq => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.frequency.linearRampToValueAtTime(freq * 1.04, now + 0.06); // metallic scrape pitch raise
+                osc.connect(metalGain);
+                osc.start(now);
+                osc.stop(now + 0.8);
+                metalOscs.push(osc);
+            });
+
+            metalGain.connect(masterGain);
+
+            noise.start(now);
+            noise.stop(now + 0.35);
+        }
+
+        // Heavy Blacksmith Forge Hammer Clang Synthesizer
+        function playForgeClang() {
+            initAudio();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+
+            // 1. Heavy Bass Thump (Hammer anvil drop impact)
+            const thump = audioCtx.createOscillator();
+            thump.type = 'sine';
+            thump.frequency.setValueAtTime(140, now);
+            thump.frequency.exponentialRampToValueAtTime(45, now + 0.18);
+
+            const thumpGain = audioCtx.createGain();
+            thumpGain.gain.setValueAtTime(0.85, now);
+            thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+            thump.connect(thumpGain);
+            thumpGain.connect(masterGain);
+
+            // 2. High Metallic Resonant Clang
+            const anvilFreqs = [220, 440, 710, 1250, 2500, 3600, 4800];
+            const anvilGain = audioCtx.createGain();
+            anvilGain.gain.setValueAtTime(0.001, now);
+            anvilGain.gain.linearRampToValueAtTime(0.4, now + 0.003); // Instant strike
+            anvilGain.gain.exponentialRampToValueAtTime(0.001, now + 1.4); // Long anvil bell ring
+
+            const anvilFilter = audioCtx.createBiquadFilter();
+            anvilFilter.type = 'highpass';
+            anvilFilter.frequency.setValueAtTime(320, now);
+
+            anvilFreqs.forEach(freq => {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now);
+                osc.connect(anvilGain);
+                osc.start(now);
+                osc.stop(now + 1.5);
+            });
+
+            anvilGain.connect(anvilFilter);
+            anvilFilter.connect(masterGain);
+
+            // 3. Furnace Hiss (Sparks spraying noise)
+            const bufferSize = audioCtx.sampleRate * 0.2;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const hissFilter = audioCtx.createBiquadFilter();
+            hissFilter.type = 'bandpass';
+            hissFilter.frequency.setValueAtTime(6200, now);
+            hissFilter.Q.setValueAtTime(1.5, now);
+
+            const hissGain = audioCtx.createGain();
+            hissGain.gain.setValueAtTime(0.25, now);
+            hissGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+            noise.connect(hissFilter);
+            hissFilter.connect(hissGain);
+            hissGain.connect(masterGain);
+
+            thump.start(now);
+            thump.stop(now + 0.25);
+            noise.start(now);
+            noise.stop(now + 0.2);
+        }
+
+
+        /* =========================================================================
+           6. NAV SCROLL ACTIONS & TYPOGRAPHY REVEAL
+           ========================================================================= */
+        const headerElement = document.getElementById('site-header');
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            // Shrink header on scroll
+            if (window.scrollY > 50) {
+                headerElement.classList.add('scrolled');
+            } else {
+                headerElement.classList.remove('scrolled');
+            }
+
+            // Sync Nav Active links based on scrolling position
+            let current = "";
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (window.scrollY >= sectionTop - 120) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Trigger CTA sound
+        document.getElementById('hero-cta').addEventListener('click', () => {
+            playSlashSound();
+        });
+    </script>
+</body>
+</html>
